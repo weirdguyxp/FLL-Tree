@@ -2,7 +2,7 @@
 
 Slice cheese_n_mac_sign_6in.stl centred on the bed, then run:
 
-    python check_print.py sign.gcode [bed_centre_x bed_centre_y]
+    python check_print.py sign.gcode [bed_centre_x bed_centre_y] [--standing]
 
 (the bed centre defaults to 125 105, the Prusa MK3S). It re-runs make_team_sign.py to
 rebuild the design, reads every extrusion move in the G-code, and compares the
@@ -12,10 +12,12 @@ missed, such as details too thin for the nozzle.
 """
 import sys, math, re, os, runpy
 
-gcode = sys.argv[1]
-cx, cy = (float(sys.argv[2]), float(sys.argv[3])) if len(sys.argv) > 3 else (125.0, 105.0)
+flags = [a for a in sys.argv[1:] if a.startswith("--")]
+pos = [a for a in sys.argv[1:] if not a.startswith("--")]
+gcode = pos[0]
+cx, cy = (float(pos[1]), float(pos[2])) if len(pos) > 2 else (125.0, 105.0)
 script = os.path.join(os.path.dirname(os.path.abspath(__file__)), "make_team_sign.py")
-sys.argv = [script]
+sys.argv = [script] + flags          # --standing checks the standing version (with the tab)
 G = runpy.run_path(script, run_name="sign")       # rebuilds the design masks (same seed, same result)
 m1, m2, m3 = G["m1"], G["m2"], G["m3"]
 NX, NY, RES, X0, Y0 = G["NX"], G["NY"], G["RES"], G["X0"], G["Y0"]

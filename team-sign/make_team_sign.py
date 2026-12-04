@@ -7,13 +7,17 @@ printed flat with two filament changes and no supports:
     2.4 - 3.8 mm  mid       (leaf green)          trees, bushes, frame, letter outlines
     3.8 - 6.0 mm  top       (GLOW filament)       letters, glowing mushrooms, fireflies
 
-Pure Python, no extra packages. Run:  python make_team_sign.py [seed]
+Pure Python, no extra packages. Run:  python make_team_sign.py [seed] [--standing]
+--standing adds a tab under the board and also writes a matching stand, so the sign
+stands upright (leaning back 8 degrees). Both parts still print flat with no supports.
 Uses the Cooper Black font that ships with Windows (C:\\Windows\\Fonts\\COOPBL.TTF).
 """
 import math, random, struct, os, sys, zlib, operator
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-SEED = int(sys.argv[1]) if len(sys.argv) > 1 else 7
+ARGS = [a for a in sys.argv[1:] if not a.startswith("--")]
+STANDING = "--standing" in sys.argv      # add a bottom tab + a matching stand
+SEED = int(ARGS[0]) if ARGS else 7
 random.seed(SEED)
 
 TEAM = "Cheese n\u2019 Mac"
@@ -21,17 +25,22 @@ FONT = r"C:\Windows\Fonts\COOPBL.TTF"
 TARGET_W = 152.4                       # 6 inches
 Z1, Z2, Z3 = 2.4, 3.8, 6.0             # top of base / mid / glow levels (mm)
 TEXT_MAX_W, TEXT_MAX_H = 138.0, 20.0
-OUT_STL = os.path.join(HERE, "cheese_n_mac_sign_6in.stl")
-OUT_PNG = os.path.join(HERE, "images", "cheese_n_mac_sign.png")
+OUT_STL = os.path.join(HERE, "cheese_n_mac_sign_standing_6in.stl" if STANDING else "cheese_n_mac_sign_6in.stl")
+OUT_STAND = os.path.join(HERE, "cheese_n_mac_sign_stand.stl")
+OUT_ASSEMBLED = os.path.join(HERE, "images", "cheese_n_mac_standing_assembled.stl")
+# standing version: tab under the board that slots into the stand
+TAB_H, TAB_INSET = (7.0, 20.0) if STANDING else (0.0, 0.0)
+LEAN = 8.0                             # degrees the sign leans back in its stand
+OUT_PNG = os.path.join(HERE, "images", "cheese_n_mac_sign_standing.png" if STANDING else "cheese_n_mac_sign.png")
 
 # ======================================================================
 # Raster canvas (0.1 mm pixels). Shapes are painted into masks, which are
 # then traced into smooth outlines and extruded.
 # ======================================================================
 RES = 0.1
-X0, Y0 = -1.5, -1.5
+X0, Y0 = -1.5, -1.5 - TAB_H
 NX = int((TARGET_W + 3.0) / RES)
-NY = int((101.5) / RES)
+NY = int((101.5 + TAB_H) / RES)
 ONE, ZERO = b"\x01", b"\x00"
 
 def new_mask(): return [bytearray(NX) for _ in range(NY)]
@@ -240,6 +249,8 @@ board = rrect(0, 0, TARGET_W, GY, 6.0)
 polygons(m1, [board])
 polygons(m2, [rrect(0.7, 0.7, TARGET_W - 0.7, GY - 0.7, 5.3)])
 polygons(m2, [rrect(2.5, 2.5, TARGET_W - 2.5, GY - 2.5, 3.5)], 0)
+if STANDING:   # full-thickness tab (to the mid level) hidden inside the stand's slot
+    polygons(m2, [rrect(TAB_INSET, -TAB_H, TARGET_W - TAB_INSET, 1.5, 1.0, 4)])
 
 GAP, OFF = 0.8, 1.6     # leaf separation groove, base-outline margin
 fireflies = []
@@ -573,3 +584,73 @@ print(f"wrote {OUT_STL}")
 print(f"triangles: {len(tris)}  shells: {len(shells)}  levels: {levels}  fireflies: {len(fireflies)}")
 print(f"size: X {max(xs)-min(xs):.1f} mm  Y {max(ys)-min(ys):.1f} mm  Z {Z3:.1f} mm   (text {TEXT_W*k:.1f} x {TEXT_H*k:.1f} mm)")
 print(f"connected pieces: {pieces}   non-manifold edges: {bad}   triangulation fallbacks: {FALLBACKS[0]}")
+
+# ======================================================================
+# Standing version: a forest-floor stand with a slot that leans the sign back
+# ======================================================================
+def write_stl(path, tris, title, colors=None):
+    """Binary STL; optional per-triangle RGB colours (the "COLOR=" convention, for previews)."""
+    with open(path, "wb") as fh:
+        if colors: title = (title + b" COLOR=")[:75] + bytes((0x5A, 0x9A, 0x4A, 0xFF))
+        fh.write(title.ljust(80, b" ")[:80]); fh.write(struct.pack("<I", len(tris)))
+        for i, t in enumerate(tris):
+            a = 0
+            if colors:
+                r, g, b = colors[i]; a = (r >> 3) | ((g >> 3) << 5) | ((b >> 3) << 10)
+            fh.write(struct.pack("<12fH", *nrm(t), *t[0], *t[1], *t[2], a))
+
+def prism_x(profile, x0, x1):
+    """Closed solid: a (y, z) profile polygon swept along X from x0 to x1."""
+    if sarea(profile) < 0: profile = profile[::-1]
+    t = []
+    for k_ in range(len(profile)):
+        (ay, az), (by, bz) = profile[k_], profile[(k_ + 1) % len(profile)]
+        t += [((x0, ay, az), (x1, by, bz), (x1, ay, az)), ((x0, ay, az), (x0, by, bz), (x1, by, bz))]
+    for a, b, c in earclip(list(profile)):
+        t += [((x1, a[0], a[1]), (x1, b[0], b[1]), (x1, c[0], c[1])), ((x0, a[0], a[1]), (x0, c[0], c[1]), (x0, b[0], b[1]))]
+    vol = sum(q[0][0] * (q[1][1] * q[2][2] - q[1][2] * q[2][1]) - q[0][1] * (q[1][0] * q[2][2] - q[1][2] * q[2][0])
+              + q[0][2] * (q[1][0] * q[2][1] - q[1][1] * q[2][0]) for q in t)
+    if vol < 0:
+        t = [(q[0], q[2], q[1]) for q in t]
+    return t
+
+if STANDING:
+    SL, SD, SH, CH = TARGET_W, 34.0, 12.0, 3.0         # stand length, depth, height, top chamfer
+    FIT = 0.35                                          # total clearance across the slot
+    tab_x0, tab_x1 = (TAB_INSET - mx) * k, (TARGET_W - TAB_INSET - mx) * k
+    tab_t, tab_h = Z2, TAB_H * k                       # tab thickness and height (final mm)
+    sw, sdep = tab_t + FIT, tab_h + 0.6                 # slot width and depth
+    yc, zb, tl = 3.0, SH - sdep, math.tan(math.radians(LEAN))
+    def yslot(z, side): return yc + side * sw / 2 - (SH - z) * tl   # slot walls lean back (+y) going up
+    notch = [(yslot(zb, -1), zb), (yslot(zb, 1), zb), (yslot(SH, 1), SH), (yslot(SH, -1), SH)]
+    body = [(-SD / 2, 0), (SD / 2, 0), (SD / 2, SH - CH), (SD / 2 - CH, SH),
+            notch[2], notch[1], notch[0], notch[3], (-SD / 2 + CH, SH), (-SD / 2, SH - CH)]
+    s0, s1 = tab_x0 - 0.5, tab_x1 + 0.5
+    stand = [prism_x(body, 0.0, SL), prism_x(notch, 0.0, s0), prism_x(notch, s1, SL)]
+    # forest-floor touch: a row of low rounded "roots" along the front chamfer
+    for q in range(9):
+        x = 10 + q * (SL - 20) / 8
+        rt = [(-SD / 2 + 0.2, SH - CH - 1.2), (-SD / 2 + CH + 1.0, SH - 0.2), (-SD / 2 + CH + 2.2, SH - 0.2), (-SD / 2 + 1.0, SH - CH - 2.0)]
+        stand.append(prism_x([(y_, z_ + 0.6) for y_, z_ in rt], x - 2.5, x + 2.5))
+    stand_tris = [t for s_ in stand for t in s_]
+    # move so the stand sits at y >= 0 for printing
+    stand_tris = [tuple((v[0], v[1] + SD / 2, v[2]) for v in t) for t in stand_tris]
+    write_stl(OUT_STAND, stand_tris, b"Cheese n' Mac sign stand - FLL BioGlow")
+
+    # assembled view (for pictures only): sign upright in the slot, leaning back
+    a = math.radians(LEAN); py, pz = yslot(zb, 0) + SD / 2, zb
+    def place(v):
+        dy, dz = -(v[2] - tab_t / 2), v[1] + 0.6
+        return (v[0], py + dy * math.cos(a) + dz * math.sin(a), pz - dy * math.sin(a) + dz * math.cos(a))
+    lvl = lambda t: max(v[2] for v in t)
+    pal = lambda z: (214, 255, 120) if z > Z2 + 0.01 else (88, 168, 74) if z > Z1 + 0.01 else (46, 88, 52)
+    write_stl(OUT_ASSEMBLED, stand_tris + [tuple(place(v) for v in t) for t in tris], b"assembled preview",
+              [(110, 78, 52)] * len(stand_tris) + [pal(lvl(t)) for t in tris])
+    sb = 0
+    for s_ in stand:
+        e = {}
+        for t in s_:
+            for p, q in ((t[0], t[1]), (t[1], t[2]), (t[2], t[0])): e[(p, q)] = e.get((p, q), 0) + 1
+        sb += sum(1 for (p, q), c in e.items() if c != 1 or e.get((q, p), 0) != 1)
+    print(f"wrote {OUT_STAND}  ({SL:.1f} x {SD:.1f} x {SH:.1f} mm, slot {sw:.2f} x {s1 - s0:.1f} mm, {sdep:.1f} deep, lean {LEAN:.0f} deg, non-manifold edges: {sb})")
+    print(f"tab: {tab_x1 - tab_x0:.1f} x {tab_h:.1f} mm, {tab_t:.1f} mm thick")

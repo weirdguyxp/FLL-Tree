@@ -1,7 +1,7 @@
 <!DOCTYPE html><html><head><style>body{margin:0}</style>
 <script type="importmap">{"imports":{"three":"https://unpkg.com/three@0.160.0/build/three.module.js","three/addons/":"https://unpkg.com/three@0.160.0/examples/jsm/"}}</script></head><body>
 <script type="module">
-// ?f=<file.stl>  picks the model.  ?sign=1  frames the flat team sign in one colour.  ?bands=2.4,3.8  colours by height (base / mid / glow), for the team sign.
+// ?f=<file.stl>  picks the model.  ?sign=1  frames the flat team sign in one colour.  ?stand=1  front view for the standing sign.  ?bands=2.4,3.8  colours by height (base / mid / glow), for the team sign.
 import * as THREE from 'three';import {STLLoader} from 'three/addons/loaders/STLLoader.js';import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
 const q=new URLSearchParams(location.search);
 const s=new THREE.Scene();s.background=new THREE.Color(q.get("bands")?0x10162a:0xdfe9df);const c=new THREE.PerspectiveCamera(35,innerWidth/innerHeight,1,2000);c.up.set(0,0,1);
@@ -13,9 +13,10 @@ if(q.get("bands")){const b=q.get("bands").split(",").map(Number),p=g.attributes.
   const C=[new THREE.Color(0x2e5834),new THREE.Color(0x58a84a),new THREE.Color(0xd6ff78)];
   for(let i=0;i<p.count;i+=3){const z=Math.max(p.getZ(i),p.getZ(i+1),p.getZ(i+2)),k=z>b[1]+.01?2:z>b[0]+.01?1:0;for(let j=0;j<3;j++)col.push(C[k].r,C[k].g,C[k].b);}
   g.setAttribute('color',new THREE.Float32BufferAttribute(col,3));mat=new THREE.MeshStandardMaterial({vertexColors:true,roughness:.7});}
+if(g.hasColors)mat=new THREE.MeshStandardMaterial({vertexColors:true,roughness:.7});
 const m=new THREE.Mesh(g,mat);s.add(m);
 g.computeBoundingBox();const bb=g.boundingBox,ctr=bb.getCenter(new THREE.Vector3()),sz=bb.getSize(new THREE.Vector3()),R=Math.max(sz.x,sz.y,sz.z);
 const o=new OrbitControls(c,r.domElement);o.target.copy(ctr);
-const SG=q.get("bands")||q.get("sign");c.position.set(ctr.x+R*(SG?0.15:0.55),ctr.y-R*(SG?0.95:1.4),ctr.z+R*(SG?1.05:0.6));o.update();
+const SG=q.get("bands")||q.get("sign");if(q.get("stand")){c.position.set(ctr.x+R*0.3,ctr.y-R*1.25,ctr.z+R*0.18);d.position.set(ctr.x-R*0.8,ctr.y-R*0.5,ctr.z+R*0.9);d.target.position.copy(ctr);s.add(d.target);}else c.position.set(ctr.x+R*(SG?0.15:0.55),ctr.y-R*(SG?0.95:1.4),ctr.z+R*(SG?1.05:0.6));o.update();
 (function a(){requestAnimationFrame(a);r.render(s,c)})();
 </script></body></html>

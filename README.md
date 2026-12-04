@@ -19,16 +19,18 @@ This repo holds two different things. Each one has its own folder and README.
 
 | | [**`trees/`** - Amazon kapok trees](trees/) | [**`team-sign/`** - "Cheese n' Mac" team logo sign](team-sign/) |
 |---|---|---|
-| **What** | Small 3D models of a kapok tree, one of the giants of the Amazon | A flat 6-inch team name sign with rainforest trees and BioGlow details |
+| **What** | Small 3D models of a kapok tree, one of the giants of the Amazon | A 6-inch team name sign with rainforest trees and BioGlow details |
 | **Used for** | Promoting the anti-deforestation charity drive | Showing off the team name, e.g. on the team table or at competitions |
+| **Versions** | Simple and realistic | Flat plaque, or standing (sign + slot-in stand) |
 | **Size** | 2 in (50.8 mm) tall | 6 in (152.4 mm) wide, 3.1 in tall, 6 mm thick |
 | **Shape** | Fully 3D, stands upright | 2.5D relief: raised layers on a flat base |
-| **Supports** | Simple: none. Realistic: tree supports | None |
-| **Preview** | ![Kapok trees](trees/images/realistic_tree.jpg) | ![Team sign](team-sign/images/cheese_n_mac_sign_3d.jpg) |
+| **Supports** | Simple: none. Realistic: tree supports | None (every part prints flat) |
+| **Preview** | ![Kapok trees](trees/images/realistic_tree.jpg) | ![Team sign](team-sign/images/cheese_n_mac_sign_3d.jpg) ![Standing team sign](team-sign/images/cheese_n_mac_standing.jpg) |
 
 ## Quick start
 
-1. Pick the model from its folder: `trees/*.stl` or `team-sign/cheese_n_mac_sign_6in.stl`.
+1. Pick the model from its folder: `trees/*.stl`, or in `team-sign/` either the flat
+   `cheese_n_mac_sign_6in.stl` or the standing `cheese_n_mac_sign_standing_6in.stl` + `cheese_n_mac_sign_stand.stl`.
 2. Open it in your slicer (PrusaSlicer, Cura, Bambu Studio, Orca...).
 3. Follow the printing tips in that folder's README.
 
@@ -38,6 +40,7 @@ To change a model, edit its script and run it with Python 3. No extra packages a
 python trees/make_tree.py
 python trees/make_tree_realistic.py
 python team-sign/make_team_sign.py
+python team-sign/make_team_sign.py --standing
 ```
 
 ## Viewing the models in 3D
@@ -54,6 +57,7 @@ Then open one of these:
 - <http://localhost:8000/preview.html?f=trees/amazon_kapok_tree_realistic_2in.stl> for the realistic tree
 - <http://localhost:8000/preview.html?f=team-sign/cheese_n_mac_sign_6in.stl&sign=1> for the team sign in one color
 - <http://localhost:8000/preview.html?f=team-sign/cheese_n_mac_sign_6in.stl&bands=2.4,3.8> for the team sign colored by layer
+- <http://localhost:8000/preview.html?f=team-sign/images/cheese_n_mac_standing_assembled.stl&stand=1> for the standing sign in its stand
 
 ## Repo layout
 
@@ -63,7 +67,18 @@ preview.html         3D viewer for any of the STL files
 trees/               the kapok tree models (charity drive)
   README.md          about the trees, how they're made, printing tips
   make_tree.py, make_tree_realistic.py, *.stl, *.3mf, images/
-team-sign/           the "Cheese n' Mac" team logo sign
+team-sign/           the "Cheese n' Mac" team logo sign (flat and standing)
   README.md          about the sign, how it's made and tested, printing tips
-  make_team_sign.py, check_print.py, cheese_n_mac_sign_6in.stl, images/
+  make_team_sign.py, check_print.py, images/
+  cheese_n_mac_sign_6in.stl                                         flat version
+  cheese_n_mac_sign_standing_6in.stl + cheese_n_mac_sign_stand.stl  standing version
 ```
+
+## Version history
+
+1. **Kapok trees:** a simple, support-free tree and a realistic tree, both 2 in tall.
+2. **Team logo sign:** the flat 6-inch "Cheese n' Mac" sign. It was tested by slicing in
+   PrusaSlicer and tuned for one-color printers (taller letters, thicker frond tips). The repo
+   was split into `trees/` and `team-sign/`.
+3. **Standing sign:** a version of the sign with a bottom tab, plus a slot-in forest-floor
+   stand that leans it back 8°. Both parts print flat with no supports.
