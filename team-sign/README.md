@@ -7,17 +7,25 @@ sits on a framed board in front of an Amazon rainforest, with glowing details fo
 > Looking for the kapok tree models for the charity drive? They're a separate project in
 > [`../trees/`](../trees/).
 
-It comes in two versions:
+There are three versions:
 
 - **Flat:** a plaque to lay on a table or stick on a poster board.
 - **Standing:** the same sign with a tab along the bottom, which slots into a separate
   forest-floor stand so it stands upright.
+- **Free-standing:** a completely different, one-piece design that stands up on its own,
+  with no base or stand. See [Free-standing sign](#free-standing-sign-new-design) below.
+
+| Version | Files to print | Parts | Print time / PLA |
+|---|---|---|---|
+| Flat | `cheese_n_mac_sign_6in.stl` | 1 | about 3 h 50 min, 38 g |
+| Standing | `cheese_n_mac_sign_standing_6in.stl` + `cheese_n_mac_sign_stand.stl` | 2 | about 6 h 20 min, 74 g |
+| Free-standing | `cheese_n_mac_freestanding_6in.stl` | 1 | about 7 h 30 min, 77 g |
 
 | Flat, multi-color (optional filament changes) | Flat, one color | Standing (sign + stand) |
 |---|---|---|
 | ![Team sign, multi-color](images/cheese_n_mac_sign_3d.jpg) | ![Team sign, one color](images/cheese_n_mac_sign_one_color.jpg) | ![Standing team sign](images/cheese_n_mac_standing.jpg) |
 
-## What's on it
+## What's on the flat and standing sign
 
 - **The team name** in Cooper Black, a chunky, bubbly font that suits a cheesy name. The
   letters are about 138 mm wide and raised highest, with an outline around each letter.
@@ -34,14 +42,21 @@ It comes in two versions:
 | `cheese_n_mac_sign_6in.stl` | **Flat sign.** Exactly 6 in (152.4 mm) wide, 78.8 mm tall, 6.0 mm thick. Prints flat with **no supports**. |
 | `cheese_n_mac_sign_standing_6in.stl` | **Standing sign.** The same sign plus a 112 × 7 mm tab under the board, 3.8 mm thick (85.8 mm tall overall). Prints flat with **no supports**. |
 | `cheese_n_mac_sign_stand.stl` | **Stand** for the standing sign. 152.4 × 34 × 12 mm forest-floor block with a slot that leans the sign back 8°. Prints flat, slot facing up, **no supports**. |
-| `make_team_sign.py` | Generator script for the sign. |
+| `cheese_n_mac_freestanding_6in.stl` | **Free-standing sign** (new design). 152.4 mm wide, 96.7 mm tall, 15.2 mm deep. Prints lying on its back, **no supports**, then stands on its own. |
+| `make_team_sign.py` | Generator script for the flat and standing sign. |
+| `make_freestanding_sign.py` | Generator script for the free-standing sign. |
+| `signlib.py` | Shared code used by both scripts: drawing shapes, reading the font, tracing outlines and building the 3D mesh. |
 | `check_print.py` | Test tool: checks a sliced G-code file against the design (see "How it was tested"). |
 | `images/cheese_n_mac_sign.png` | Top-down preview of the three layers, made by the script. |
 | `images/cheese_n_mac_sign_standing.png` | Top-down preview of the standing sign (shows the tab). |
 | `images/cheese_n_mac_sign_3d.jpg`, `images/cheese_n_mac_sign_one_color.jpg`, `images/cheese_n_mac_standing.jpg` | 3D views from `../preview.html`. |
 | `images/cheese_n_mac_standing_assembled.stl` | **Picture only, don't print.** The sign standing in its stand, colored by part, for the 3D viewer. |
+| `images/cheese_n_mac_freestanding.png`, `images/cheese_n_mac_freestanding.jpg` | Top-down and 3D previews of the free-standing sign. |
+| `images/cheese_n_mac_freestanding_view.stl` | **Picture only, don't print.** The free-standing sign upright and colored by level, for the 3D viewer. |
 
-## How the sign is designed
+## Flat and standing sign
+
+### How the sign is designed
 
 Unlike the trees, the sign is **not fully 3D**. It's a *relief* built from three flat height
 levels stacked on a base. This is why it prints flat with no supports, and why it works on a
@@ -53,9 +68,11 @@ one-color printer: the steps between levels cast shadows that make the design st
 | up to 3.8 mm | Trees | Trees, bushes, vines, the board frame, and the outline around each letter |
 | up to 6.0 mm | Letters / glow | The letters, mushrooms, shelf fungi and fireflies |
 
-## How the sign is made
+### How the sign is made
 
 `make_team_sign.py` is plain Python with **no extra packages**. It runs in about a second:
+
+The shared steps (drawing, tracing and meshing) live in `signlib.py`.
 
 1. **Read the font.** A small built-in TrueType reader loads the letter outlines from Cooper Black
    (`C:\Windows\Fonts\COOPBL.TTF`, which comes with Windows). It applies the font's
@@ -107,7 +124,7 @@ To change the sizes, colors-by-height or text, edit the settings near the top of
 (`TEAM`, `TARGET_W`, `Z1, Z2, Z3`). For the standing version, `TAB_H` and `LEAN` set the tab height
 and lean angle, and `FIT` (in the stand section) sets the slot clearance.
 
-## How it was tested
+### How it was tested
 
 The sign was sliced in **PrusaSlicer 2.9** with the Prusa MK3S profile (0.4 mm nozzle, 0.2 mm
 layers, 15% infill, 2 perimeters, no supports):
@@ -132,15 +149,16 @@ The **standing version** was sliced the same way:
 | Standing sign | about 4 h 5 min | 41 g | 100% / 99.7% / 99.8% of the base / trees / letters surfaces printed |
 | Stand | about 2 h 15 min | 33 g | slices cleanly, no supports. The G-code leaves a **4.15 mm** opening for the 3.8 mm tab at every height. |
 
-To repeat the test, slice the STL centred on the bed, export the G-code, and run:
+To repeat the test (for any version), slice the STL centred on the bed, export the G-code, and run:
 
 ```
 python check_print.py sign.gcode                       # flat sign, MK3S bed centre (125, 105)
 python check_print.py sign.gcode 110 110               # or give your bed centre
 python check_print.py standing.gcode --standing        # the standing sign
+python check_print.py free.gcode --freestanding        # the free-standing sign
 ```
 
-## Printing tips
+### Printing tips
 
 **One-color printer (the normal way)**
 - Load the STL and print it flat: 0.2 mm layers, 15% infill, 2–3 perimeters, **no supports**.
@@ -155,6 +173,87 @@ python check_print.py standing.gcode --standing        # the standing sign
   - Too loose: add a drop of glue.
 - The stand also looks good in a different color from the sign, such as brown for the forest floor.
 
+## Free-standing sign (new design)
+
+![Free-standing team sign](images/cheese_n_mac_freestanding.jpg)
+
+A one-piece sign that **stands up by itself**, with no base, stand or glue. It's a new design,
+not a variation of the flat sign:
+
+- **The name** is stacked in two rows, "Cheese" over "n' Mac", in **Snap ITC**, a chunky,
+  playful font that comes with Windows. The letters stand out at the front, with an outline
+  and a chunky silhouette behind them.
+- **A fallen mossy log** runs along the bottom, with bark grooves and a cut end showing tree
+  rings. Its flat underside is what the sign stands on.
+- **Two kapok trees** grow from the ends of the log. Their limbs meet in an **arch of pointed
+  rainforest leaves** over the name, each leaf with a midrib groove.
+- **Monstera leaves** (heart-shaped, with slits and holes) sit beside the bottom row.
+- **BioGlow:** glowing mushrooms on the log and fireflies resting on the leaves.
+
+### How it stands up
+
+Instead of a thin plate, the sign is a **thick silhouette**: the whole shape is 12 mm deep,
+and the relief on the front adds up to 15.2 mm.
+
+| Depth (lying on its back) | Level | What's there |
+|---|---|---|
+| 0 – 12.0 mm | Body | The whole silhouette. This depth is what lets it stand. |
+| up to 13.6 mm | Mid relief | The log, trees, leaves, monstera, and the outline around the letters |
+| up to 15.2 mm | Top relief | The letters, mushrooms and fireflies |
+
+The script clips everything below the log, so the foot is perfectly flat: 148.6 × 13.6 mm.
+It then works out the **centre of mass** of the standing sign, 40.8 mm up and 6.8 mm from
+the back. That means it only tips over if it's tilted more than about **9.5°** backward or
+forward, which is plenty for a table or shelf.
+
+### How it's made
+
+`make_freestanding_sign.py` uses the same steps as the flat sign (from `signlib.py`). It
+paints shapes onto three masks, traces them into outlines, and builds solid layers.
+
+The trees are built in a new way, though:
+- **Kapok limbs** follow a curved arch between the two trunks.
+- **Leaf fans:** pointed leaves are spread out along the arch, facing outwards. A few more
+  hang down under the arch.
+- **Depth effect:** each leaf has a small groove around it, so overlapping leaves look layered.
+
+```
+python make_freestanding_sign.py        # the published sign (seed 5)
+python make_freestanding_sign.py 9      # same design, different leaf and firefly layout
+```
+
+The settings near the top of the script control the text (`ROWS`), font, width and depths
+(`Z1, Z2, Z3`). It also writes an upright, colored copy for the 3D viewer:
+<http://localhost:8000/preview.html?f=team-sign/images/cheese_n_mac_freestanding_view.stl&stand=1>
+
+### How it was tested
+
+Sliced in PrusaSlicer 2.9, Prusa MK3S profile, 0.2 mm layers, 15% infill, 2 perimeters, no supports:
+
+- It slices cleanly into 76 layers, about **7 h 30 min and 77 g** of PLA.
+- `check_print.py --freestanding` results:
+
+  | Surface | Printed |
+  |---|---|
+  | Body top (12.0 mm) | 99.96% |
+  | Log, trees and leaves top (13.6 mm) | 99.35% |
+  | Letters and glow details top (15.2 mm) | 99.96% |
+
+  The misses are tiny leaf tips, each under 0.5 mm².
+- One connected piece with a watertight mesh, checked by the script.
+
+### Printing tips
+
+- Print it **lying on its back**, as it loads. No supports are needed.
+- To save time and filament, use **10% infill**. The thick body is still strong. If you want
+  it heavier and steadier, use 20% or more.
+- Stand it on the flat bottom of the log. If your table wobbles, a small blob of putty under
+  the log helps.
+- The glow and color-change ideas below work here too. For filament changes, change color
+  at **12.0 mm** (green) and **13.6 mm** (glow).
+
+## Ideas for every version
+
 **BioGlow ideas with one color**
 - Print the whole sign in **glow-in-the-dark PLA**, so all of it glows.
 - Or print in green and dab glow or neon paint on the letters, mushrooms and fireflies.
@@ -162,7 +261,7 @@ python check_print.py standing.gcode --standing        # the standing sign
 
 **Optional: color changes**
 Many single-nozzle printers (including the Prusa MK3S) can pause for a manual filament swap.
-In your slicer, add a color change at:
+In your slicer, add a color change at (for the flat and standing sign; the free-standing heights are above):
 - **2.4 mm**: switch to leaf green (trees, frame, letter outlines)
 - **3.8 mm**: switch to glow-in-the-dark (letters, mushrooms, fungi, fireflies)
 

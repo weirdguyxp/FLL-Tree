@@ -21,16 +21,18 @@ This repo holds two different things. Each one has its own folder and README.
 |---|---|---|
 | **What** | Small 3D models of a kapok tree, one of the giants of the Amazon | A 6-inch team name sign with rainforest trees and BioGlow details |
 | **Used for** | Promoting the anti-deforestation charity drive | Showing off the team name, e.g. on the team table or at competitions |
-| **Versions** | Simple and realistic | Flat plaque, or standing (sign + slot-in stand) |
-| **Size** | 2 in (50.8 mm) tall | 6 in (152.4 mm) wide, 3.1 in tall, 6 mm thick |
-| **Shape** | Fully 3D, stands upright | 2.5D relief: raised layers on a flat base |
+| **Versions** | Simple and realistic | Flat plaque, standing (sign + slot-in stand), or a new free-standing design (one piece, no base) |
+| **Size** | 2 in (50.8 mm) tall | 6 in (152.4 mm) wide. Flat: 3.1 in tall, 6 mm thick. Free-standing: 3.8 in tall, 15 mm deep |
+| **Shape** | Fully 3D, stands upright | 2.5D relief: raised layers on a flat base (thick enough to stand, for the free-standing one) |
 | **Supports** | Simple: none. Realistic: tree supports | None (every part prints flat) |
-| **Preview** | ![Kapok trees](trees/images/realistic_tree.jpg) | ![Team sign](team-sign/images/cheese_n_mac_sign_3d.jpg) ![Standing team sign](team-sign/images/cheese_n_mac_standing.jpg) |
+| **Preview** | ![Kapok trees](trees/images/realistic_tree.jpg) | ![Team sign](team-sign/images/cheese_n_mac_sign_3d.jpg) ![Standing team sign](team-sign/images/cheese_n_mac_standing.jpg) ![Free-standing team sign](team-sign/images/cheese_n_mac_freestanding.jpg) |
 
 ## Quick start
 
-1. Pick the model from its folder: `trees/*.stl`, or in `team-sign/` either the flat
-   `cheese_n_mac_sign_6in.stl` or the standing `cheese_n_mac_sign_standing_6in.stl` + `cheese_n_mac_sign_stand.stl`.
+1. Pick the model from its folder: `trees/*.stl`, or one of the team signs in `team-sign/`:
+   - flat: `cheese_n_mac_sign_6in.stl`
+   - standing: `cheese_n_mac_sign_standing_6in.stl` + `cheese_n_mac_sign_stand.stl`
+   - free-standing: `cheese_n_mac_freestanding_6in.stl`
 2. Open it in your slicer (PrusaSlicer, Cura, Bambu Studio, Orca...).
 3. Follow the printing tips in that folder's README.
 
@@ -41,6 +43,7 @@ python trees/make_tree.py
 python trees/make_tree_realistic.py
 python team-sign/make_team_sign.py
 python team-sign/make_team_sign.py --standing
+python team-sign/make_freestanding_sign.py
 ```
 
 ## Viewing the models in 3D
@@ -58,6 +61,7 @@ Then open one of these:
 - <http://localhost:8000/preview.html?f=team-sign/cheese_n_mac_sign_6in.stl&sign=1> for the team sign in one color
 - <http://localhost:8000/preview.html?f=team-sign/cheese_n_mac_sign_6in.stl&bands=2.4,3.8> for the team sign colored by layer
 - <http://localhost:8000/preview.html?f=team-sign/images/cheese_n_mac_standing_assembled.stl&stand=1> for the standing sign in its stand
+- <http://localhost:8000/preview.html?f=team-sign/images/cheese_n_mac_freestanding_view.stl&stand=1> for the free-standing sign
 
 ## Repo layout
 
@@ -67,11 +71,12 @@ preview.html         3D viewer for any of the STL files
 trees/               the kapok tree models (charity drive)
   README.md          about the trees, how they're made, printing tips
   make_tree.py, make_tree_realistic.py, *.stl, *.3mf, images/
-team-sign/           the "Cheese n' Mac" team logo sign (flat and standing)
-  README.md          about the sign, how it's made and tested, printing tips
-  make_team_sign.py, check_print.py, images/
+team-sign/           the "Cheese n' Mac" team logo sign (flat, standing and free-standing)
+  README.md          about each version, how it's made and tested, printing tips
+  make_team_sign.py, make_freestanding_sign.py, signlib.py (shared code), check_print.py, images/
   cheese_n_mac_sign_6in.stl                                         flat version
   cheese_n_mac_sign_standing_6in.stl + cheese_n_mac_sign_stand.stl  standing version
+  cheese_n_mac_freestanding_6in.stl                                 free-standing version (new design)
 ```
 
 ## Version history
@@ -82,3 +87,6 @@ team-sign/           the "Cheese n' Mac" team logo sign (flat and standing)
    was split into `trees/` and `team-sign/`.
 3. **Standing sign:** a version of the sign with a bottom tab, plus a slot-in forest-floor
    stand that leans it back 8°. Both parts print flat with no supports.
+4. **Free-standing sign:** a new one-piece design that stands on its own. It has a stacked
+   name in Snap ITC on a fallen log, kapok trees with an arch of leaves, monstera leaves,
+   and a 12 mm-deep body so it doesn't tip. Shared code moved into `team-sign/signlib.py`.
