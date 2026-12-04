@@ -1,0 +1,12 @@
+<!DOCTYPE html><html><head><style>body{margin:0}</style>
+<script type="importmap">{"imports":{"three":"https://unpkg.com/three@0.160.0/build/three.module.js","three/addons/":"https://unpkg.com/three@0.160.0/examples/jsm/"}}</script></head><body>
+<script type="module">
+import * as THREE from 'three';import {STLLoader} from 'three/addons/loaders/STLLoader.js';import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
+const s=new THREE.Scene();s.background=new THREE.Color(0xdfe9df);const c=new THREE.PerspectiveCamera(35,innerWidth/innerHeight,1,1000);c.position.set(70,-90,55);c.up.set(0,0,1);
+const r=new THREE.WebGLRenderer({antialias:true});r.setSize(innerWidth,innerHeight);document.body.appendChild(r.domElement);
+s.add(new THREE.HemisphereLight(0xffffff,0x445544,1.2));const d=new THREE.DirectionalLight(0xffffff,1.5);d.position.set(50,-40,90);s.add(d);
+const bin=await (await fetch(new URLSearchParams(location.search).get("f")||"amazon_kapok_tree_2in.stl")).arrayBuffer();const g=new STLLoader().parse(bin);
+const m=new THREE.Mesh(g,new THREE.MeshStandardMaterial({color:0x5a9a4a,roughness:.8}));s.add(m);
+const o=new OrbitControls(c,r.domElement);o.target.set(0,0,25);o.update();
+(function a(){requestAnimationFrame(a);r.render(s,c)})();
+</script></body></html>
