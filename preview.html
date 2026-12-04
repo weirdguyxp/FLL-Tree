@@ -1,12 +1,21 @@
 <!DOCTYPE html><html><head><style>body{margin:0}</style>
 <script type="importmap">{"imports":{"three":"https://unpkg.com/three@0.160.0/build/three.module.js","three/addons/":"https://unpkg.com/three@0.160.0/examples/jsm/"}}</script></head><body>
 <script type="module">
+// ?f=<file.stl>  picks the model.  ?sign=1  frames the flat team sign in one colour.  ?bands=2.4,3.8  colours by height (base / mid / glow), for the team sign.
 import * as THREE from 'three';import {STLLoader} from 'three/addons/loaders/STLLoader.js';import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
-const s=new THREE.Scene();s.background=new THREE.Color(0xdfe9df);const c=new THREE.PerspectiveCamera(35,innerWidth/innerHeight,1,1000);c.position.set(70,-90,55);c.up.set(0,0,1);
+const q=new URLSearchParams(location.search);
+const s=new THREE.Scene();s.background=new THREE.Color(q.get("bands")?0x10162a:0xdfe9df);const c=new THREE.PerspectiveCamera(35,innerWidth/innerHeight,1,2000);c.up.set(0,0,1);
 const r=new THREE.WebGLRenderer({antialias:true});r.setSize(innerWidth,innerHeight);document.body.appendChild(r.domElement);
 s.add(new THREE.HemisphereLight(0xffffff,0x445544,1.2));const d=new THREE.DirectionalLight(0xffffff,1.5);d.position.set(50,-40,90);s.add(d);
-const bin=await (await fetch(new URLSearchParams(location.search).get("f")||"amazon_kapok_tree_2in.stl")).arrayBuffer();const g=new STLLoader().parse(bin);
-const m=new THREE.Mesh(g,new THREE.MeshStandardMaterial({color:0x5a9a4a,roughness:.8}));s.add(m);
-const o=new OrbitControls(c,r.domElement);o.target.set(0,0,25);o.update();
+const bin=await (await fetch(q.get("f")||"trees/amazon_kapok_tree_2in.stl")).arrayBuffer();const g=new STLLoader().parse(bin);
+let mat=new THREE.MeshStandardMaterial({color:0x5a9a4a,roughness:.8});
+if(q.get("bands")){const b=q.get("bands").split(",").map(Number),p=g.attributes.position,col=[];
+  const C=[new THREE.Color(0x2e5834),new THREE.Color(0x58a84a),new THREE.Color(0xd6ff78)];
+  for(let i=0;i<p.count;i+=3){const z=Math.max(p.getZ(i),p.getZ(i+1),p.getZ(i+2)),k=z>b[1]+.01?2:z>b[0]+.01?1:0;for(let j=0;j<3;j++)col.push(C[k].r,C[k].g,C[k].b);}
+  g.setAttribute('color',new THREE.Float32BufferAttribute(col,3));mat=new THREE.MeshStandardMaterial({vertexColors:true,roughness:.7});}
+const m=new THREE.Mesh(g,mat);s.add(m);
+g.computeBoundingBox();const bb=g.boundingBox,ctr=bb.getCenter(new THREE.Vector3()),sz=bb.getSize(new THREE.Vector3()),R=Math.max(sz.x,sz.y,sz.z);
+const o=new OrbitControls(c,r.domElement);o.target.copy(ctr);
+const SG=q.get("bands")||q.get("sign");c.position.set(ctr.x+R*(SG?0.15:0.55),ctr.y-R*(SG?0.95:1.4),ctr.z+R*(SG?1.05:0.6));o.update();
 (function a(){requestAnimationFrame(a);r.render(s,c)})();
 </script></body></html>
