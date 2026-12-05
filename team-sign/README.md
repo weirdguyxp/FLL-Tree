@@ -244,6 +244,9 @@ Sliced in PrusaSlicer 2.9, Prusa MK3S profile, 0.2 mm layers, 15% infill, 2 peri
 
 ### Printing tips
 
+The ready-made plate `../layout.3mf` prints this sign with 22 kapok trees. See the
+[main README](../README.md#ready-made-print-plate-layout3mf).
+
 - Print it **lying on its back**, as it loads. No supports are needed.
 - To save time and filament, use **10% infill**. The thick body is still strong. If you want
   it heavier and steadier, use 20% or more.

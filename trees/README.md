@@ -61,6 +61,10 @@ Seeds 3, 24 and 29 have well-balanced crowns. Some others lean more and may tip 
 
 ## Printing tips
 
+To print a whole batch, open `../layout.3mf` in PrusaSlicer. It holds 22 simple trees and the
+free-standing team sign on one MK3S plate (about 2 days 10 hours, 238 g of PLA). See the
+[main README](../README.md#ready-made-print-plate-layout3mf).
+
 **Simple tree**
 - 0.2 mm layers, 15% infill, upright, no supports.
 - The thinnest twigs are about 1.7 mm. If your printer struggles, scale up to 2.5 in.

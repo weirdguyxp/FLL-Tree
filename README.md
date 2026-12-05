@@ -36,6 +36,8 @@ This repo holds two different things. Each one has its own folder and README.
 2. Open it in your slicer (PrusaSlicer, Cura, Bambu Studio, Orca...).
 3. Follow the printing tips in that folder's README.
 
+Or open `layout.3mf` to print a whole plate of trees plus the sign at once (see below).
+
 To change a model, edit its script and run it with Python 3. No extra packages are needed:
 
 ```
@@ -45,6 +47,28 @@ python team-sign/make_team_sign.py
 python team-sign/make_team_sign.py --standing
 python team-sign/make_freestanding_sign.py
 ```
+
+## Ready-made print plate (`layout.3mf`)
+
+`layout.3mf` is a full PrusaSlicer project, set up by hand, that prints a batch for the
+charity drive in one go. Open it in PrusaSlicer, check it, and print.
+
+| | |
+|---|---|
+| **On the plate** | 22 simple kapok trees (`trees/amazon_kapok_tree_2in.stl`) and 1 free-standing team sign (`team-sign/cheese_n_mac_freestanding_6in.stl`), lying flat |
+| **Printer** | Original Prusa i3 MK3S / MK3S+, 0.4 mm nozzle |
+| **Print profile** | 0.10mm DETAIL, 15% infill, 3 perimeters, no brim, no supports |
+| **Filament** | Generic PLA, one color (no color changes are set) |
+| **Estimate** | About 2 days 10 hours, 238 g of PLA |
+
+Notes:
+- This is a long print. Check that the spool has at least 250 g left, and watch the first layer.
+- It uses one color the whole way. To get the layered look on the sign, add color changes in
+  PrusaSlicer at 12.0 mm and 13.6 mm (see the [team-sign README](team-sign/)). They also
+  pause the trees, which is fine.
+- The sliced G-code is not in the repo (it is about 290 MB). Slice it yourself from the 3mf.
+- The STLs inside the 3mf are copies. If you rebuild a model with its script, re-import it
+  into the layout.
 
 ## Viewing the models in 3D
 
@@ -68,6 +92,7 @@ Then open one of these:
 ```
 README.md            this overview
 preview.html         3D viewer for any of the STL files
+layout.3mf           ready-made PrusaSlicer plate: 22 trees + the free-standing sign
 trees/               the kapok tree models (charity drive)
   README.md          about the trees, how they're made, printing tips
   make_tree.py, make_tree_realistic.py, *.stl, *.3mf, images/
@@ -90,3 +115,5 @@ team-sign/           the "Cheese n' Mac" team logo sign (flat, standing and free
 4. **Free-standing sign:** a new one-piece design that stands on its own. It has a stacked
    name in Snap ITC on a fallen log, kapok trees with an arch of leaves, monstera leaves,
    and a 12 mm-deep body so it doesn't tip. Shared code moved into `team-sign/signlib.py`.
+5. **Print plate:** `layout.3mf`, a PrusaSlicer project made by the team with 22 trees and
+   the free-standing sign on one MK3S plate.
